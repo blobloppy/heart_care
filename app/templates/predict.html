@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Prediksi & Riwayat - HeartCare AI{% endblock %}
+
+{% block content %}
+<!-- Alert Notifikasi Status CRUD -->
+{% if status == "created" %}
+<div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between">
+    <div class="flex items-center gap-2.5 text-sm font-medium">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        Data pasien berhasil diproses oleh model AI dan disimpan ke database PostgreSQL.
+    </div>
+    <a href="/predict" class="text-xs font-semibold underline hover:text-emerald-950">Tutup</a>
+</div>
+{% elif status == "deleted" %}
+<div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-between">
+    <div class="flex items-center gap-2.5 text-sm font-medium">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        Data riwayat prediksi berhasil dihapus dari database.
+    </div>
+    <a href="/predict" class="text-xs font-semibold underline hover:text-amber-950">Tutup</a>
+</div>
+{% endif %}
+
+<!-- Bagian 1: Form Input Prediksi (CREATE) -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 mb-10">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Form Skrining Risiko Penyakit Jantung</h1>
+            <p class="text-sm text-slate-500 mt-1">Masukkan parameter klinis pasien untuk menjalankan inferensi model Random Forest.</p>
+        </div>
+        <!-- Tombol Autofill Sampel untuk Demo Cepat -->
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="fillSampleNormal()" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                + Contoh Data Normal
+            </button>
+            <button type="button" onclick="fillSampleRisk()" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                + Contoh Data Berisiko
+            </button>
+        </div>
+    </div>
+
+    <form id="prediction-form" action="/predict" method="POST" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Nama Pasien -->
+            <div>
+                <label for="patient_name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pasien</label>
+                <input type="text" id="patient_name" name="patient_name" required placeholder="Contoh: Budi Santoso"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- Usia -->
+            <div>
+                <label for="age" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Usia (Tahun)</label>
+                <input type="number" id="age" name="age" min="1" max="120" required placeholder="Contoh: 54"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- Jenis Kelamin -->
+            <div>
+                <label for="sex" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Jenis Kelamin</label>
+                <select id="sex" name="sex" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="M">M - Laki-laki (Male)</option>
+                    <option value="F">F - Perempuan (Female)</option>
+                </select>
+            </div>
+
+            <!-- Tipe Nyeri Dada -->
+            <div>
+                <label for="chest_pain_type" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tipe Nyeri Dada (Chest Pain)</label>
+                <select id="chest_pain_type" name="chest_pain_type" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="ATA">ATA - Atypical Angina</option>
+                    <option value="NAP">NAP - Non-Anginal Pain</option>
+                    <option value="ASY">ASY - Asymptomatic</option>
+                    <option value="TA">TA - Typical Angina</option>
+                </select>
+            </div>
+
+            <!-- Tekanan Darah Istirahat -->
+            <div>
+                <label for="resting_bp" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tekanan Darah Istirahat (mm Hg)</label>
+                <input type="number" id="resting_bp" name="resting_bp" min="0" max="300" required placeholder="Contoh: 130"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- Kolesterol -->
+            <div>
+                <label for="cholesterol" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kolesterol Serum (mg/dl)</label>
+                <input type="number" id="cholesterol" name="cholesterol" min="0" max="700" required placeholder="Contoh: 230"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- Gula Darah Puasa -->
+            <div>
+                <label for="fasting_bs" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Gula Darah Puasa &gt; 120 mg/dl</label>
+                <select id="fasting_bs" name="fasting_bs" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="0">0 - Tidak (&le; 120 mg/dl)</option>
+                    <option value="1">1 - Ya (&gt; 120 mg/dl)</option>
+                </select>
+            </div>
+
+            <!-- Resting ECG -->
+            <div>
+                <label for="resting_ecg" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Hasil EKG Istirahat (Resting ECG)</label>
+                <select id="resting_ecg" name="resting_ecg" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="Normal">Normal</option>
+                    <option value="ST">ST - Kelainan Gelombang ST-T</option>
+                    <option value="LVH">LVH - Hipertrofi Ventrikel Kiri</option>
+                </select>
+            </div>
+
+            <!-- Detak Jantung Maksimal -->
+            <div>
+                <label for="max_hr" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Detak Jantung Maksimal (MaxHR)</label>
+                <input type="number" id="max_hr" name="max_hr" min="50" max="250" required placeholder="Contoh: 150"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- Exercise Angina -->
+            <div>
+                <label for="exercise_angina" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Angina Saat Olahraga</label>
+                <select id="exercise_angina" name="exercise_angina" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="N">N - Tidak (No)</option>
+                    <option value="Y">Y - Ya (Yes)</option>
+                </select>
+            </div>
+
+            <!-- Oldpeak -->
+            <div>
+                <label for="oldpeak" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Oldpeak (Depresi ST)</label>
+                <input type="number" id="oldpeak" name="oldpeak" step="0.1" min="-5.0" max="10.0" required placeholder="Contoh: 1.5"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <!-- ST Slope -->
+            <div>
+                <label for="st_slope" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kemiringan Segmen ST (ST Slope)</label>
+                <select id="st_slope" name="st_slope" required
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <option value="Up">Up - Meningkat (Upsloping)</option>
+                    <option value="Flat">Flat - Datar</option>
+                    <option value="Down">Down - Menurun (Downsloping)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+            <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                Reset Form
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                Proses Prediksi & Simpan
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- Bagian 2: Tabel Riwayat Prediksi (READ & DELETE) -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">Riwayat Hasil Prediksi AI (PostgreSQL)</h2>
+            <p class="text-sm text-slate-500">Total tersimpan: <strong class="text-slate-800">{{ records|length }} data pemeriksaan</strong></p>
+        </div>
+
+        <!-- Filter Pencarian Client-Side -->
+        <div class="w-full sm:w-64">
+            <input type="text" id="search-input" onkeyup="filterHistoryTable()" placeholder="Cari nama pasien..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="overflow-x-auto">
+        <table id="history-table" class="w-full text-left border-collapse text-sm">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase tracking-wider">
+                    <th class="py-3.5 px-4 font-semibold">ID & Waktu</th>
+                    <th class="py-3.5 px-4 font-semibold">Pasien</th>
+                    <th class="py-3.5 px-4 font-semibold">Parameter Klinis Utama</th>
+                    <th class="py-3.5 px-4 font-semibold">Hasil Prediksi AI</th>
+                    <th class="py-3.5 px-4 font-semibold">Probabilitas</th>
+                    <th class="py-3.5 px-4 font-semibold text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for rec in records %}
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="font-mono text-xs font-bold text-slate-700">#{{ rec.id }}</span>
+                        <div class="text-xs text-slate-400">{{ rec.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900 patient-name-cell">{{ rec.patient_name }}</div>
+                        <div class="text-xs text-slate-500">{{ rec.age }} Thn &bull; {{ 'Laki-laki' if rec.sex == 'M' else 'Perempuan' }}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600">
+                        <div>CP: <strong>{{ rec.chest_pain_type }}</strong> | BP: <strong>{{ rec.resting_bp }}</strong> | Chol: <strong>{{ rec.cholesterol }}</strong></div>
+                        <div class="mt-0.5">MaxHR: <strong>{{ rec.max_hr }}</strong> | Angina: <strong>{{ rec.exercise_angina }}</strong> | Oldpeak: <strong>{{ rec.oldpeak }}</strong> ({{ rec.st_slope }})</div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        {% if rec.prediction_result == 1 %}
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                            {{ rec.prediction_label }}
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                            {{ rec.prediction_label }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-bold text-slate-800">{{ rec.probability }}%</div>
+                        <div class="w-24 bg-slate-200 rounded-full h-1.5 mt-1">
+                            <div class="h-1.5 rounded-full {{ 'bg-rose-600' if rec.prediction_result == 1 else 'bg-emerald-500' }}" style="width: {{ rec.probability }}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <form action="/delete/{{ rec.id }}" method="POST" onsubmit="return confirmDelete('{{ rec.patient_name }}');">
+                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white border border-rose-200 transition">
+                                Hapus
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+        <p class="text-slate-600 font-medium">Belum ada data riwayat prediksi di database.</p>
+        <p class="text-xs text-slate-400 mt-1">Silakan isi form di atas untuk memulai prediksi pertama.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

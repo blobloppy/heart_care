@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Home - HeartCare AI{% endblock %}
+
+{% block content %}
+<!-- Hero Section: Tujuan Website -->
+<section class="bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 text-white rounded-2xl p-8 md:p-12 shadow-lg mb-10 relative overflow-hidden">
+    <div class="max-w-3xl relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-4">
+            Sistem Pendukung Keputusan Klinis Berbasis AI
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            Deteksi Dini Risiko Penyakit Jantung Berbasis Machine Learning
+        </h1>
+        <p class="text-slate-300 text-base md:text-lg leading-relaxed mb-6">
+            <strong class="text-white">HeartCare AI</strong> bertujuan membantu tenaga medis maupun masyarakat dalam melakukan skrining awal tingkat risiko penyakit jantung koroner secara cepat dan terukur berdasarkan 11 parameter klinis pasien, sekaligus mencatat riwayat pemeriksaan secara terpusat di database PostgreSQL.
+        </p>
+        <div class="flex flex-wrap gap-3">
+            <a href="/predict" class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white font-semibold px-6 py-3 rounded-xl shadow transition">
+                Mulai Prediksi Sekarang
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+            </a>
+            <a href="#model-info" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-medium px-5 py-3 rounded-xl border border-white/15 transition">
+                Pelajari Arsitektur Model
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Metrik Evaluasi Model AI -->
+<section id="model-info" class="mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900">Performa & Evaluasi Model AI</h2>
+            <p class="text-sm text-slate-500">Hasil pengujian algoritma <strong class="text-slate-700">{{ metrics.algorithm }}</strong> pada {{ metrics.test_samples }} data uji (20% split).</p>
+        </div>
+        <span class="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Model Terverifikasi (heart_disease_model.joblib)
+        </span>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Accuracy</p>
+            <p class="text-2xl font-extrabold text-rose-600 mt-1">{{ metrics.accuracy }}%</p>
+            <p class="text-xs text-slate-400 mt-1">Ketepatan klasifikasi</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Precision</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ metrics.precision }}%</p>
+            <p class="text-xs text-slate-400 mt-1">Presisi prediksi positif</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Recall</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ metrics.recall }}%</p>
+            <p class="text-xs text-slate-400 mt-1">Sensitivitas deteksi risiko</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">F1-Score</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ metrics.f1_score }}%</p>
+            <p class="text-xs text-slate-400 mt-1">Harmoni Precision & Recall</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ROC-AUC</p>
+            <p class="text-2xl font-extrabold text-indigo-600 mt-1">{{ metrics.roc_auc }}%</p>
+            <p class="text-xs text-slate-400 mt-1">Daya pisah antar kelas</p>
+        </div>
+    </div>
+</section>
+
+<!-- Detail Algoritma & Pipeline Preprocessing -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+    <!-- Card Algoritma -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">AI</div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Detail Model Machine Learning</h3>
+                <p class="text-xs text-slate-500">Spesifikasi hyperparameter dan arsitektur ensemble</p>
+            </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-600">
+            <li class="flex justify-between py-2 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Algoritma Utama</span>
+                <span class="font-semibold text-slate-900">{{ metrics.algorithm }}</span>
+            </li>
+            <li class="flex justify-between py-2 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Jumlah Pohon (n_estimators)</span>
+                <span>200 Decision Trees</span>
+            </li>
+            <li class="flex justify-between py-2 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Kedalaman Maksimal (max_depth)</span>
+                <span>10 Level (mencegah overfitting)</span>
+            </li>
+            <li class="flex justify-between py-2 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Min Samples Split</span>
+                <span>4 Sampel</span>
+            </li>
+            <li class="flex justify-between py-2">
+                <span class="font-medium text-slate-700">Rasio Pembagian Data</span>
+                <span>{{ metrics.train_samples }} Latih (80%) / {{ metrics.test_samples }} Uji (20%)</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Card Preprocessing -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">ETL</div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Tahapan Data Preprocessing</h3>
+                <p class="text-xs text-slate-500">Scikit-Learn ColumnTransformer & Pipeline terintegrasi</p>
+            </div>
+        </div>
+        <ol class="space-y-3 text-sm text-slate-600 list-decimal list-inside">
+            <li class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <strong class="text-slate-800">Medical Anomaly Cleaning:</strong> Mengonversi nilai <code class="text-rose-600 font-mono">0</code> yang tidak valid secara klinis pada fitur <em>RestingBP</em> dan <em>Cholesterol</em> menjadi <code class="font-mono">NaN</code>.
+            </li>
+            <li class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <strong class="text-slate-800">Median Imputation:</strong> Mengisi nilai kosong dengan nilai tengah (median) distribusi pasien agar tahan terhadap <em>outlier</em>.
+            </li>
+            <li class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <strong class="text-slate-800">Standard Scaling:</strong> Menstandarkan 6 fitur numerik ke skala rata-rata 0 dan simpangan baku 1 (<code class="font-mono">StandardScaler</code>).
+            </li>
+            <li class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <strong class="text-slate-800">One-Hot Encoding:</strong> Mengubah 5 fitur kategorikal menjadi vektor biner menggunakan <code class="font-mono">OneHotEncoder</code>.
+            </li>
+        </ol>
+    </div>
+</section>
+
+<!-- Informasi Dataset -->
+<section class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="mb-5">
+        <h2 class="text-xl font-bold text-slate-900">Informasi Dataset: Heart Failure Prediction Dataset</h2>
+        <p class="text-sm text-slate-600 mt-1">
+            Dataset gabungan dari 5 sumber data kardiologi internasional (Cleveland, Hungarian, Switzerland, Long Beach VA, dan Stalog) dengan total <strong>{{ metrics.total_samples }} rekam medis pasien</strong>, <strong>11 atribut klinis</strong>, dan <strong>1 variabel target</strong> (<code class="font-mono text-rose-600">HeartDisease</code>: 0 = Normal, 1 = Berisiko Penyakit Jantung).
+        </p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-3 px-4 font-semibold">Nama Fitur</th>
+                    <th class="py-3 px-4 font-semibold">Tipe Data</th>
+                    <th class="py-3 px-4 font-semibold">Deskripsi & Keterangan Nilai</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">Age</td><td class="py-2.5 px-4">Numerik</td><td class="py-2.5 px-4">Usia pasien dalam tahun.</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">Sex</td><td class="py-2.5 px-4">Kategorikal</td><td class="py-2.5 px-4">Jenis kelamin pasien (<code>M</code> = Laki-laki, <code>F</code> = Perempuan).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">ChestPainType</td><td class="py-2.5 px-4">Kategorikal</td><td class="py-2.5 px-4">Tipe nyeri dada: <code>TA</code> (Typical Angina), <code>ATA</code> (Atypical Angina), <code>NAP</code> (Non-Anginal Pain), <code>ASY</code> (Asymptomatic).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">RestingBP</td><td class="py-2.5 px-4">Numerik</td><td class="py-2.5 px-4">Tekanan darah istirahat (mm Hg).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">Cholesterol</td><td class="py-2.5 px-4">Numerik</td><td class="py-2.5 px-4">Kadar kolesterol serum (mg/dl).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">FastingBS</td><td class="py-2.5 px-4">Numerik Biner</td><td class="py-2.5 px-4">Gula darah puasa &gt; 120 mg/dl (<code>1</code> = Ya, <code>0</code> = Tidak).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">RestingECG</td><td class="py-2.5 px-4">Kategorikal</td><td class="py-2.5 px-4">Hasil elektrokardiogram istirahat (<code>Normal</code>, <code>ST</code>, <code>LVH</code>).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">MaxHR</td><td class="py-2.5 px-4">Numerik</td><td class="py-2.5 px-4">Detak jantung maksimal yang dicapai (60–202 bpm).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">ExerciseAngina</td><td class="py-2.5 px-4">Kategorikal</td><td class="py-2.5 px-4">Angina yang dipicu oleh olahraga (<code>Y</code> = Ya, <code>N</code> = Tidak).</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">Oldpeak</td><td class="py-2.5 px-4">Numerik</td><td class="py-2.5 px-4">Depresi segmen ST yang diinduksi oleh olahraga relatif terhadap istirahat.</td></tr>
+                <tr><td class="py-2.5 px-4 font-mono font-medium text-slate-800">ST_Slope</td><td class="py-2.5 px-4">Kategorikal</td><td class="py-2.5 px-4">Kemiringan segmen ST puncak olahraga (<code>Up</code>, <code>Flat</code>, <code>Down</code>).</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

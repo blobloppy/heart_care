@@ -1,0 +1,11 @@
+{
+    "algorithm": "Random Forest Classifier",
+    "total_samples": 918,
+    "train_samples": 734,
+    "test_samples": 184,
+    "accuracy": 90.22,
+    "precision": 88.89,
+    "recall": 94.12,
+    "f1_score": 91.43,
+    "roc_auc": 92.87
+}
